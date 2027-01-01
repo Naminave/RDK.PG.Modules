@@ -8,7 +8,7 @@ import { Mode2DiscReader } from './disc/iso9660_mode2.js';
 import { decodeTimToCanvas, decodeRawToCanvas, decodeRawIndexedToCanvas } from './textures/tim.js';
 import { createCachedXaScanner, decodeXaTrackToWavBlob, pcmToWavBlob } from './audio/spu_xa.js';
 import { probeAndDecodeBs, parseBsHeader } from './video/mdec.js';
-import { createStrProber, readStrFrameBitstream, decodeStrFirstFrameToRgba, decodeStrFrameToRgba, decodeStrAudioToWavBlob } from './video/psx_str.js';
+import { createStrProber, readStrFrameBitstream, decodeStrFirstFrameToRgba, decodeStrFrameToRgba, decodeStrAudioToWavBlob, readStrAudioChunkRaw } from './video/psx_str.js';
 
 async function mapLimit(items, limit, fn) {
   const results = new Array(items.length);
@@ -45,7 +45,7 @@ function normalizePath(p) {
 
 export const psxGenericParser = {
   id: 'psx-generic',
-  version: '2.0.6',
+  version: '2.0.7',
   api_version: 1,
   platform: 'psx',
 
@@ -178,6 +178,15 @@ export const psxGenericParser = {
         sampleRate: probed.audioSampleRate || 37800,
         filterCh,
       };
+    };
+    const readVideoAudioChunk = async (video, relSec = 0, count = 128, opts = {}) => {
+      assertActive();
+      const probed = await probeVideo(video);
+      if (!probed || probed.audioSectors <= 0) return null;
+      const cfg = opts?.filterCh !== undefined && opts?.filterCh !== null
+        ? { ...videoCfgFor(), audio_channel: opts.filterCh }
+        : videoCfgFor();
+      return readStrAudioChunkRaw(disc, probed, relSec, count, cfg);
     };
     const decodeVideoAudioToWavBlob = async (video, opts = {}) => {
       assertActive();
@@ -414,6 +423,7 @@ export const psxGenericParser = {
       listVideos,
       readVideoFrameBytes,
       readVideoAudioRaw,
+      readVideoAudioChunk,
       decodeVideoFirstFrame,
       decodeVideoFrame,
       decodeVideoAudioToWavBlob,

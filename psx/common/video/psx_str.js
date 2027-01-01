@@ -571,6 +571,65 @@ export async function decodeStrAudioToWavBlob(discReader, entryOrProbed, cfg = {
 }
 
 /**
+ * Read a bounded sector window of raw CD-XA audio from a probed `.STR` entry.
+ * Used by incremental Web Audio streaming to avoid downloading the entire `.STR` before playback starts.
+ */
+export async function readStrAudioChunkRaw(discReader, entryOrProbed, relSec = 0, count = 128, cfg = {}) {
+  const probed = Array.isArray(entryOrProbed?.frames)
+    ? entryOrProbed
+    : await probeStrEntry(discReader, entryOrProbed, cfg);
+  if (!probed || probed.audioSectors <= 0) return null;
+
+  const channels = probed.audioChannels === 1 ? 1 : 2;
+  const sampleRate = probed.audioSampleRate || 37800;
+  const filterCh = cfg.audio_channel !== undefined && cfg.audio_channel !== null
+    ? cfg.audio_channel
+    : (Array.isArray(probed.audioChannelIds) && probed.audioChannelIds.length > 1
+      ? probed.audioChannelIds[0]
+      : null);
+
+  const startSec = probed.firstAudioSec >= 0 ? probed.firstAudioSec : 0;
+  const endSec = probed.lastAudioSec >= startSec ? probed.lastAudioSec : (probed.sectors - 1);
+  const totalSpan = Math.max(0, Math.min(probed.sectors - startSec, endSec - startSec + 1));
+  if (totalSpan <= 0) return null;
+
+  const safeRel = Math.max(0, Math.min(totalSpan, Math.floor(Number(relSec) || 0)));
+  const maxReq = Math.max(1, Math.floor(Number(count) || 128));
+  const cnt = Math.max(0, Math.min(maxReq, totalSpan - safeRel));
+  if (cnt <= 0) {
+    return {
+      raw: new Uint8Array(0),
+      sectors: 0,
+      sectorRaw: discReader.sectorRaw,
+      subhdrOffset: discReader.subhdrOffset,
+      channels,
+      sampleRate,
+      filterCh,
+      relSec: safeRel,
+      nextRelSec: safeRel,
+      totalSpan,
+      done: true,
+    };
+  }
+
+  const raw = await discReader.readRawSectors(probed.absLba + startSec + safeRel, cnt);
+  const nextRelSec = safeRel + cnt;
+  return {
+    raw,
+    sectors: cnt,
+    sectorRaw: discReader.sectorRaw,
+    subhdrOffset: discReader.subhdrOffset,
+    channels,
+    sampleRate,
+    filterCh,
+    relSec: safeRel,
+    nextRelSec,
+    totalSpan,
+    done: nextRelSec >= totalSpan,
+  };
+}
+
+/**
  * Shared engine-agnostic lazy `.STR` probe cache for any PS1 Mode2/2352 parser.
  * - `probe(entry, { full: false })` uses `fastProbeStrEntry()` for instant listing.
  * - `probe(entry, { full: true })` transparently upgrades cached fast-probe entries

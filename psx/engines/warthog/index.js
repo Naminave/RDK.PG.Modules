@@ -23,7 +23,7 @@ import { decodeActionScripts } from './action_scripts.js';
 import { parseXadTable } from './xad.js';
 import { parseContainerTail } from './container_tail.js';
 import { probeAndDecodeBs, parseBsHeader } from '../../common/video/mdec.js';
-import { createStrProber, readStrFrameBitstream, decodeStrFirstFrameToRgba, decodeStrFrameToRgba, decodeStrAudioToWavBlob } from '../../common/video/psx_str.js';
+import { createStrProber, readStrFrameBitstream, decodeStrFirstFrameToRgba, decodeStrFrameToRgba, decodeStrAudioToWavBlob, readStrAudioChunkRaw } from '../../common/video/psx_str.js';
 import { parseDemoInput, formatPsxButtons } from '../../common/input/pad.js';
 
 const DEFAULT_TIM16_SIGNATURE = new Uint8Array([0x10, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00]);
@@ -125,7 +125,7 @@ function detectBuildVariant(config, disc, resourceLba, entryCount) {
 
 export const psxWarthogParser = {
   id: 'psx-warthog',
-  version: '2.1.10',
+  version: '2.1.11',
   api_version: 1,
   platform: 'psx',
 
@@ -782,6 +782,25 @@ export const psxWarthogParser = {
       };
     };
 
+    const readVideoAudioChunk = async (video, relSec = 0, count = 128, opts = {}) => {
+      assertActive();
+      const key = typeof video === 'string' ? video : video?.path;
+      if (!key) return null;
+      const rec = byPath.get(normalizeDiscPath(key));
+      if (!rec) return null;
+      const uiCfg = config.ui_and_video || {};
+      const videoCfg = {
+        form2_stride: config.audio?.xa?.form2_stride ?? disc.form2Stride,
+        video_fps: uiCfg.video_fps ?? 15,
+      };
+      if (opts?.filterCh !== undefined && opts?.filterCh !== null) {
+        videoCfg.audio_channel = opts.filterCh;
+      }
+      const probed = await strProber.probe(rec, { full: true, cfg: videoCfg });
+      if (!probed || probed.audioSectors <= 0) return null;
+      return readStrAudioChunkRaw(disc, probed, relSec, count, videoCfg);
+    };
+
     const decodeVideoAudioToWavBlob = async (video) => {
       assertActive();
       const key = typeof video === 'string' ? video : video?.path;
@@ -1335,6 +1354,7 @@ export const psxWarthogParser = {
       listVideos,
       readVideoFrameBytes,
       readVideoAudioRaw,
+      readVideoAudioChunk,
       decodeVideoFirstFrame,
       decodeVideoFrame,
       decodeVideoAudioToWavBlob,

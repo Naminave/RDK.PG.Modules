@@ -13,6 +13,7 @@ import {
   decodeStrFirstFrameToRgba,
   decodeStrFrameToRgba,
   decodeStrAudioToWavBlob,
+  readStrAudioChunkRaw,
 } from '../../common/video/psx_str.js';
 import { createCachedXaScanner, decodeXaTrackToWavBlob as decodeXaWav } from '../../common/audio/spu_xa.js';
 import { decode3HexTextures } from './3hex.js';
@@ -107,7 +108,7 @@ function buildS3DBucketsFrom3Mdl(model, textures, texSlotBase) {
 
 export const psx3doBaseParser = {
   id: 'psx-3do',
-  version: '2.0.2',
+  version: '2.0.3',
   api_version: 1,
   platform: 'psx',
   engine: '3do-army-men-psx',
@@ -532,6 +533,15 @@ export const psx3doBaseParser = {
           channels: probed.audioChannels === 1 ? 1 : 2,
           sampleRate: probed.audioSampleRate || 37800,
         };
+      },
+      async readVideoAudioChunk(video, relSec = 0, count = 128, opts = {}) {
+        assertActive();
+        const probed = await probeVideo(video);
+        if (!probed || probed.audioSectors <= 0) return null;
+        const cfg = opts?.filterCh !== undefined && opts?.filterCh !== null
+          ? { ...videoCfg(), audio_channel: opts.filterCh }
+          : videoCfg();
+        return readStrAudioChunkRaw(disc, probed, relSec, count, cfg);
       },
       async decodeVideoAudioToWavBlob(video) {
         assertActive();

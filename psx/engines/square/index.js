@@ -15,6 +15,7 @@ import {
   decodeStrFirstFrameToRgba,
   decodeStrFrameToRgba,
   decodeStrAudioToWavBlob,
+  readStrAudioChunkRaw,
 } from '../../common/video/psx_str.js';
 import {
   createCachedXaScanner,
@@ -306,7 +307,7 @@ export function convertCtSeqToMidi(bytes, opts = {}) {
 
 export const psxSquareBaseParser = {
   id: 'psx-square',
-  version: '2.0.2',
+  version: '2.0.3',
   api_version: 1,
   platform: 'psx',
   engine: 'square-psx',
@@ -680,6 +681,15 @@ export const psxSquareBaseParser = {
           sampleRate: probed.audioSampleRate || 37800,
           filterCh,
         };
+      },
+      async readVideoAudioChunk(video, relSec = 0, count = 128, opts = {}) {
+        assertActive();
+        const probed = await probeVideo(video);
+        if (!probed || probed.audioSectors <= 0) return null;
+        const cfg = opts?.filterCh !== undefined && opts?.filterCh !== null
+          ? { ...videoCfg(), audio_channel: opts.filterCh }
+          : videoCfg();
+        return readStrAudioChunkRaw(disc, probed, relSec, count, cfg);
       },
       async decodeVideoAudioToWavBlob(video, opts = {}) {
         assertActive();
