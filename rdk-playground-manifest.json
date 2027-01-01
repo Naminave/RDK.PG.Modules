@@ -1,0 +1,225 @@
+{
+  "schema": "rdk-playground-parsers-bundle/v1",
+  "schema_version": 3,
+  "config_schema": "rdk-playground-config/v3",
+  "supported_config_versions": [
+    3
+  ],
+  "generated_at": "2026-12-29T04:00:26.496Z",
+  "parsers": [
+    {
+      "id": "psx-warthog",
+      "platform": "psx",
+      "module": "./psx/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.1.10",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "7dc1130afeb53ac8d30f8aa5969ff9791813676826031cedddde408f226f08a1",
+      "capabilities": [
+        "headless_resources",
+        "unified_assets",
+        "headless_export",
+        "s3d",
+        "packed_s3d",
+        "m3d",
+        "action_scripts",
+        "m3d_vct_colors",
+        "m3a_tris",
+        "m3a_material_tracks",
+        "m3a_expression_tables",
+        "face_animation_patches",
+        "wec_levels",
+        "wec_room_surfaces",
+        "wec_room_floors",
+        "tim_raw_textures",
+        "bot_inf_sprites",
+        "sfx_adpcm",
+        "xa_audio",
+        "xad_table",
+        "concat_tail",
+        "video_str",
+        "ui_bs",
+        "demo_input",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "psx-generic",
+      "platform": "psx",
+      "module": "./psx/common/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.0.6",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "fa9545cc74d8b60d286130693567fb1a3065e8d772b2da3c0c4a8d4b7ef580a4",
+      "capabilities": [
+        "headless_resources",
+        "unified_assets",
+        "headless_export",
+        "images",
+        "tim_raw_textures",
+        "xa_audio",
+        "video_str",
+        "ui_bs",
+        "demo_input",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "psx-3do",
+      "platform": "psx",
+      "experimental": true,
+      "module": "./psx/engines/3do/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.0.2",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "e40471fae85b07aa9f0a9e7a5807f5f5668c13a93f308542e5a908caf8be80dc",
+      "capabilities": [
+        "headless_resources",
+        "s3d",
+        "vertex_colors",
+        "3hex_textures",
+        "3mdl_amdl_meshes",
+        "amdl_skeleton",
+        "map_terrain",
+        "images",
+        "tim_raw_textures",
+        "audio_xa",
+        "video_str",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "psx-square",
+      "platform": "psx",
+      "experimental": true,
+      "module": "./psx/engines/square/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.0.2",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "e168cb1b8a7509ce3877109406ed284cf9f74c1babe16791e54f6eb5220419d0",
+      "capabilities": [
+        "headless_resources",
+        "images",
+        "tim_raw_textures",
+        "tim_packs",
+        "offset_tables",
+        "audio_xa",
+        "video_str",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "psx-kid",
+      "platform": "psx",
+      "experimental": true,
+      "module": "./psx/engines/kid/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.0.2",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "a8d18c02f2e07d63a3ec8513bee85e2754ac4b61e035f69e65d9358223019d94",
+      "capabilities": [
+        "headless_resources",
+        "images",
+        "tim_raw_textures",
+        "cddata_toc16",
+        "audio_xa",
+        "video_str",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "psx-luxoflux",
+      "platform": "psx",
+      "experimental": true,
+      "module": "./psx/engines/luxoflux/index.js",
+      "worker_codecs": "./psx/common/worker_codecs.js",
+      "version": "2.0.2",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "780c2bfee0ae5c515569f927317d1e8e750ea69009af2794158370476b7c7cd3",
+      "capabilities": [
+        "headless_resources",
+        "images",
+        "tim_raw_textures",
+        "exp_iff_xobf",
+        "snd_adpcm",
+        "audio_xa",
+        "video_str",
+        "worker_codecs"
+      ]
+    },
+    {
+      "id": "plotsuite-universal",
+      "platform": "plotsuite",
+      "experimental_ui": true,
+      "module": "./plotsuite/index.js",
+      "version": "2.0.2",
+      "api_version": 1,
+      "supported_config_versions": [
+        3
+      ],
+      "supported_playground_api_versions": [
+        2
+      ],
+      "runtime": "js-esm",
+      "sha256": "8e0001197bbcf28a97b94933506ef4c8806e7d47c79db575ac50f44a24ac8e0f",
+      "capabilities": [
+        "headless_resources",
+        "unified_assets",
+        "headless_export",
+        "transcripts",
+        "teleprompter",
+        "reader",
+        "notes",
+        "themes",
+        "gates",
+        "commentary",
+        "mermaid",
+        "highlights",
+        "plot_editor"
+      ]
+    }
+  ],
+  "version": "2.1.15"
+}
