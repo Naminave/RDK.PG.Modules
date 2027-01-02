@@ -29,6 +29,15 @@ export function extractMarkdownFeatures(markdownText) {
   return { highlights, mermaidBlocks };
 }
 
+export function formatTimecodeMs(ms, sep = ',') {
+  const safe = Math.max(0, Math.round(Number(ms) || 0));
+  const h = Math.floor(safe / 3600000);
+  const m = Math.floor((safe % 3600000) / 60000);
+  const s = Math.floor((safe % 60000) / 1000);
+  const rem = safe % 1000;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(rem).padStart(3, '0')}`;
+}
+
 export function normalizeTranscriptUnit(raw, index = 0) {
   const unit = raw && typeof raw === 'object' ? raw : { text: String(raw || '') };
   const text = String(unit.text ?? unit.content ?? '');
@@ -36,14 +45,28 @@ export function normalizeTranscriptUnit(raw, index = 0) {
   const linkedNoteIds = Array.isArray(unit.linkedNoteIds)
     ? [...new Set(unit.linkedNoteIds.map(String).filter(Boolean))]
     : (unit.linkedNoteId ? [String(unit.linkedNoteId)] : []);
-  return {
+  const startMs = Number.isFinite(Number(unit.startMs)) && unit.startMs !== null && unit.startMs !== ''
+    ? Math.max(0, Math.round(Number(unit.startMs)))
+    : undefined;
+  const endMs = Number.isFinite(Number(unit.endMs)) && unit.endMs !== null && unit.endMs !== ''
+    ? Math.max(startMs ?? 0, Math.round(Number(unit.endMs)))
+    : undefined;
+  const translations = unit.translations && typeof unit.translations === 'object' && !Array.isArray(unit.translations)
+    ? unit.translations
+    : undefined;
+  const confidence = Number.isFinite(Number(unit.confidence)) && unit.confidence !== null && unit.confidence !== ''
+    ? Math.max(0, Math.min(1, Number(unit.confidence)))
+    : undefined;
+  const out = {
     id: String(unit.id || unit.uid || `u-${index}`),
     orderIndex: Number.isInteger(unit.orderIndex) ? unit.orderIndex : (Number.isInteger(unit.index) ? unit.index : index),
     text,
     speaker: typeof unit.speaker === 'string' ? unit.speaker.trim() : '',
     tone: typeof unit.tone === 'string' ? unit.tone.trim() : 'neutro',
     narrativeContext: unit.narrativeContext && typeof unit.narrativeContext === 'object' ? unit.narrativeContext : null,
-    timecode: typeof unit.timecode === 'string' ? unit.timecode.trim() : '',
+    timecode: typeof unit.timecode === 'string' && unit.timecode.trim()
+      ? unit.timecode.trim()
+      : (startMs !== undefined && endMs !== undefined ? `${formatTimecodeMs(startMs, '.')} --> ${formatTimecodeMs(endMs, '.')}` : ''),
     teleprompterSpeedWpm: Number(unit.teleprompterSpeedWpm) || 0,
     lipSyncCue: typeof unit.lipSyncCue === 'string' ? unit.lipSyncCue.trim() : '',
     linkedNoteId: unit.linkedNoteId ? String(unit.linkedNoteId) : (linkedNoteIds[0] || ''),
@@ -58,6 +81,13 @@ export function normalizeTranscriptUnit(raw, index = 0) {
     mermaidBlocks: features.mermaidBlocks,
     preservedMetadata: unit.preservedMetadata && typeof unit.preservedMetadata === 'object' ? unit.preservedMetadata : undefined,
   };
+  if (startMs !== undefined) out.startMs = startMs;
+  if (endMs !== undefined) out.endMs = endMs;
+  if (typeof unit.sourceLang === 'string' && unit.sourceLang.trim()) out.sourceLang = unit.sourceLang.trim();
+  if (translations) out.translations = translations;
+  if (typeof unit.source === 'string' && unit.source.trim()) out.source = unit.source.trim();
+  if (confidence !== undefined) out.confidence = confidence;
+  return out;
 }
 
 export function normalizeUniversalTranscriptDB(raw) {
@@ -75,6 +105,9 @@ export function normalizeUniversalTranscriptDB(raw) {
     boardId: String(raw.boardId || 'board-1'),
     boardTitle: String(raw.boardTitle || raw.boardId || 'Board 1'),
     sequenceNumber: Number.isInteger(raw.sequenceNumber) ? raw.sequenceNumber : 1,
+    videoRef: typeof raw.videoRef === 'string' ? raw.videoRef.trim() : '',
+    sourceLang: typeof raw.sourceLang === 'string' ? raw.sourceLang.trim() : '',
+    glossary: raw.glossary && typeof raw.glossary === 'object' && !Array.isArray(raw.glossary) ? raw.glossary : undefined,
     timeTransition: raw.timeTransition || null,
     isReserved: Boolean(raw.isReserved),
     reservedReason: typeof raw.reservedReason === 'string' ? raw.reservedReason : '',
@@ -83,6 +116,50 @@ export function normalizeUniversalTranscriptDB(raw) {
       ? raw.preservedCustomFields
       : undefined,
   };
+}
+
+function resolveCueText(unit, lang = '') {
+  if (lang && unit?.translations && typeof unit.translations === 'object') {
+    const entry = unit.translations[lang];
+    if (typeof entry === 'string' && entry.trim()) return entry.trim();
+    if (entry && typeof entry.text === 'string' && entry.text.trim()) return entry.text.trim();
+  }
+  return String(unit?.text || '').trim();
+}
+
+export function serializeTranscriptsToSrt(units = [], { lang = '', includeSpeaker = true } = {}) {
+  const blocks = [];
+  let cursorMs = 0;
+  let cueNo = 1;
+  for (const unit of (Array.isArray(units) ? units : [])) {
+    const body = resolveCueText(unit, lang);
+    if (!body) continue;
+    const startMs = Number.isFinite(Number(unit.startMs)) ? Math.max(0, Math.round(Number(unit.startMs))) : cursorMs;
+    const endMs = Number.isFinite(Number(unit.endMs))
+      ? Math.max(startMs + 250, Math.round(Number(unit.endMs)))
+      : startMs + computeTeleprompterDurationMs(body, unit.teleprompterSpeedWpm || 150);
+    cursorMs = endMs;
+    const line = includeSpeaker && unit.speaker ? `[${unit.speaker}] ${body}` : body;
+    blocks.push(`${cueNo++}\n${formatTimecodeMs(startMs, ',')} --> ${formatTimecodeMs(endMs, ',')}\n${line}`);
+  }
+  return blocks.join('\n\n') + (blocks.length ? '\n' : '');
+}
+
+export function serializeTranscriptsToVtt(units = [], { lang = '', includeSpeaker = true } = {}) {
+  const blocks = ['WEBVTT'];
+  let cursorMs = 0;
+  for (const unit of (Array.isArray(units) ? units : [])) {
+    const body = resolveCueText(unit, lang);
+    if (!body) continue;
+    const startMs = Number.isFinite(Number(unit.startMs)) ? Math.max(0, Math.round(Number(unit.startMs))) : cursorMs;
+    const endMs = Number.isFinite(Number(unit.endMs))
+      ? Math.max(startMs + 250, Math.round(Number(unit.endMs)))
+      : startMs + computeTeleprompterDurationMs(body, unit.teleprompterSpeedWpm || 150);
+    cursorMs = endMs;
+    const line = includeSpeaker && unit.speaker ? `<v ${unit.speaker}>${body}` : body;
+    blocks.push(`${formatTimecodeMs(startMs, '.')} --> ${formatTimecodeMs(endMs, '.')}\n${line}`);
+  }
+  return blocks.join('\n\n') + '\n';
 }
 
 export function serializeUniversalTranscriptDB(work, board, units) {
@@ -97,6 +174,12 @@ export function serializeUniversalTranscriptDB(work, board, units) {
     if (u.tone) out.tone = u.tone;
     if (u.narrativeContext) out.narrativeContext = u.narrativeContext;
     if (u.timecode) out.timecode = u.timecode;
+    if (Number.isFinite(Number(u.startMs))) out.startMs = Math.max(0, Math.round(Number(u.startMs)));
+    if (Number.isFinite(Number(u.endMs))) out.endMs = Math.max(out.startMs ?? 0, Math.round(Number(u.endMs)));
+    if (u.sourceLang) out.sourceLang = u.sourceLang;
+    if (u.translations && typeof u.translations === 'object') out.translations = u.translations;
+    if (u.source) out.source = u.source;
+    if (Number.isFinite(Number(u.confidence))) out.confidence = Math.max(0, Math.min(1, Number(u.confidence)));
     if (u.teleprompterSpeedWpm) out.teleprompterSpeedWpm = u.teleprompterSpeedWpm;
     if (u.lipSyncCue) out.lipSyncCue = u.lipSyncCue;
     if (u.linkedNoteId) out.linkedNoteId = u.linkedNoteId;
@@ -121,6 +204,9 @@ export function serializeUniversalTranscriptDB(work, board, units) {
     sequenceNumber: Number.isInteger(board?.sequenceNumber) ? board.sequenceNumber : 1,
     transcripts: cleanUnits,
   };
+  if (board?.videoRef) payload.videoRef = board.videoRef;
+  if (board?.sourceLang || work?.sourceLang) payload.sourceLang = board?.sourceLang || work?.sourceLang;
+  if (board?.glossary || work?.glossary) payload.glossary = { ...(work?.glossary || {}), ...(board?.glossary || {}) };
   if (board?.timeTransition) payload.timeTransition = board.timeTransition;
   if (board?.isReserved) payload.isReserved = true;
   if (board?.reservedReason) payload.reservedReason = board.reservedReason;

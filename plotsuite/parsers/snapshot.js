@@ -94,6 +94,9 @@ function normalizeBoard(rawBoard, idx = 0) {
     reservedReason: typeof b.reservedReason === 'string' ? b.reservedReason : '',
     accessControl: b.accessControl && typeof b.accessControl === 'object' ? b.accessControl : null,
     creatorCommentary: b.creatorCommentary && typeof b.creatorCommentary === 'object' ? b.creatorCommentary : null,
+    videoRef: typeof b.videoRef === 'string' ? b.videoRef.trim() : '',
+    sourceLang: typeof b.sourceLang === 'string' ? b.sourceLang.trim() : '',
+    glossary: b.glossary && typeof b.glossary === 'object' && !Array.isArray(b.glossary) ? b.glossary : undefined,
     transcripts: units,
     preservedCustomFields: b.preservedCustomFields || undefined,
   };

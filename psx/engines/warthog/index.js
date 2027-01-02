@@ -125,7 +125,7 @@ function detectBuildVariant(config, disc, resourceLba, entryCount) {
 
 export const psxWarthogParser = {
   id: 'psx-warthog',
-  version: '2.1.11',
+  version: '2.1.12',
   api_version: 1,
   platform: 'psx',
 
@@ -801,7 +801,7 @@ export const psxWarthogParser = {
       return readStrAudioChunkRaw(disc, probed, relSec, count, videoCfg);
     };
 
-    const decodeVideoAudioToWavBlob = async (video) => {
+    const decodeVideoAudioToWavBlob = async (video, opts = {}) => {
       assertActive();
       const key = typeof video === 'string' ? video : video?.path;
       if (!key) return null;
@@ -812,6 +812,9 @@ export const psxWarthogParser = {
         form2_stride: config.audio?.xa?.form2_stride ?? disc.form2Stride,
         video_fps: uiCfg.video_fps ?? 15,
       };
+      if (opts?.filterCh !== undefined && opts?.filterCh !== null) {
+        videoCfg.audio_channel = opts.filterCh;
+      }
       const probed = await strProber.probe(rec, { full: true, cfg: videoCfg });
       if (!probed || probed.audioSectors <= 0) return null;
       return decodeStrAudioToWavBlob(disc, probed, videoCfg);

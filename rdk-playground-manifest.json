@@ -12,7 +12,7 @@
       "platform": "psx",
       "module": "./psx/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.1.11",
+      "version": "2.1.12",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -55,7 +55,7 @@
       "platform": "psx",
       "module": "./psx/common/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.0.7",
+      "version": "2.0.8",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -64,7 +64,7 @@
         2
       ],
       "runtime": "js-esm",
-      "sha256": "927a4e17d696b59538f7242200f2055638fe4bc4b707d45090733886232dd1d8",
+      "sha256": "ba07aaa9556a8502a2bb3d1bf2be1caa0b2533e82be03451e71b1910eb7fdcb7",
       "capabilities": [
         "headless_resources",
         "unified_assets",
@@ -84,7 +84,7 @@
       "experimental": true,
       "module": "./psx/engines/3do/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -93,7 +93,7 @@
         2
       ],
       "runtime": "js-esm",
-      "sha256": "1406f467a06c6e77a6c826433bc6b7f0392ab46284e6d87818f30f0e244e0568",
+      "sha256": "62c34621e4e3e0c7205b04ba6f4a4bbfb480a8e1a46c573b952d02e6246fbef7",
       "capabilities": [
         "headless_resources",
         "s3d",
@@ -142,7 +142,7 @@
       "experimental": true,
       "module": "./psx/engines/kid/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -151,7 +151,7 @@
         2
       ],
       "runtime": "js-esm",
-      "sha256": "db88ae6969c0301b8f0209112164810c6b3c2bb2321d572edb4c233c6b73a090",
+      "sha256": "f3b0c082cb42b0c166d45cb34dc7fc9aa7eecd278780f500391b2ca68d6acd6c",
       "capabilities": [
         "headless_resources",
         "images",
@@ -168,7 +168,7 @@
       "experimental": true,
       "module": "./psx/engines/luxoflux/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -177,7 +177,7 @@
         2
       ],
       "runtime": "js-esm",
-      "sha256": "e3fb29592a5ea7d17e9954d12237f2051ef445e43f7b5959e8bb8b4f89b08c88",
+      "sha256": "622ff589492ee86de7c72488053a1aac884703331b66080b6caf990d577340e9",
       "capabilities": [
         "headless_resources",
         "images",
@@ -194,7 +194,7 @@
       "platform": "plotsuite",
       "experimental_ui": true,
       "module": "./plotsuite/index.js",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -203,7 +203,7 @@
         2
       ],
       "runtime": "js-esm",
-      "sha256": "8e0001197bbcf28a97b94933506ef4c8806e7d47c79db575ac50f44a24ac8e0f",
+      "sha256": "30ca857fe0a9e5b5b6e5d0d3a0487f770b14c1b50b2950a275f1fc490b8a1d29",
       "capabilities": [
         "headless_resources",
         "unified_assets",
@@ -221,5 +221,5 @@
       ]
     }
   ],
-  "version": "2.1.16"
+  "version": "2.1.17"
 }

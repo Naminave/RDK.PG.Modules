@@ -45,7 +45,7 @@ function normalizePath(p) {
 
 export const psxGenericParser = {
   id: 'psx-generic',
-  version: '2.0.7',
+  version: '2.0.8',
   api_version: 1,
   platform: 'psx',
 

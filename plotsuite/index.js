@@ -9,6 +9,8 @@ import {
   extractMarkdownFeatures,
   normalizeUniversalTranscriptDB,
   serializeUniversalTranscriptDB,
+  serializeTranscriptsToSrt,
+  serializeTranscriptsToVtt,
   computeTeleprompterDurationMs,
 } from './parsers/transcript_db.js';
 import { BUILTIN_PLOT_THEME_PRESETS, plotThemeToRdkTheme } from './themes/plot_theme_adapter.js';
@@ -23,6 +25,12 @@ const TRANSCRIPT_FIELDS = [
   'tone',
   'narrativeContext',
   'timecode',
+  'startMs',
+  'endMs',
+  'sourceLang',
+  'translations',
+  'source',
+  'confidence',
   'teleprompterSpeedWpm',
   'lipSyncCue',
   'linkedNoteId',
@@ -122,7 +130,7 @@ function isPlotSuiteFileDescriptor(file) {
 
 export const plotsuiteUniversalParser = {
   id: 'plotsuite-universal',
-  version: '2.0.2',
+  version: '2.0.3',
   api_version: 1,
   platform: 'plotsuite',
 
@@ -169,6 +177,9 @@ export const plotsuiteUniversalParser = {
           reservedReason: tdb.reservedReason,
           accessControl: null,
           creatorCommentary: null,
+          videoRef: tdb.videoRef || '',
+          sourceLang: tdb.sourceLang || '',
+          glossary: tdb.glossary,
           transcripts: tdb.transcripts,
           preservedCustomFields: tdb.preservedCustomFields,
         }],
@@ -351,7 +362,7 @@ export const plotsuiteUniversalParser = {
       };
     };
 
-    const exportAsset = async (assetId, format = 'json') => {
+    const exportAsset = async (assetId, format = 'json', opts = {}) => {
       assertActive();
       const id = String(assetId || '');
       const fmt = String(format || 'json').toLowerCase();
@@ -375,6 +386,16 @@ export const plotsuiteUniversalParser = {
         if (fmt === 'md' || fmt === 'markdown') {
           const md = `# ${board.title}\n\n` + board.transcripts.map((u) => u.text).join('\n\n');
           return { mimeType: 'text/markdown', filename: `${board.id}.md`, bytes: new TextEncoder().encode(md) };
+        }
+        if (fmt === 'srt') {
+          const lang = String(opts?.lang || '').trim();
+          const srt = serializeTranscriptsToSrt(board.transcripts, { lang });
+          return { mimeType: 'application/x-subrip', filename: `${board.id}${lang ? `.${lang}` : ''}.srt`, bytes: new TextEncoder().encode(srt) };
+        }
+        if (fmt === 'vtt' || fmt === 'webvtt') {
+          const lang = String(opts?.lang || '').trim();
+          const vtt = serializeTranscriptsToVtt(board.transcripts, { lang });
+          return { mimeType: 'text/vtt', filename: `${board.id}${lang ? `.${lang}` : ''}.vtt`, bytes: new TextEncoder().encode(vtt) };
         }
         return {
           mimeType: 'application/json',
@@ -531,6 +552,16 @@ export const plotsuiteUniversalParser = {
         const board = getBoard(boardId);
         if (!board) return null;
         return serializeUniversalTranscriptDB(work, board, board.transcripts);
+      },
+      exportSubtitles: (boardId, format = 'srt', opts = {}) => {
+        assertActive();
+        const board = getBoard(boardId);
+        if (!board) return null;
+        const fmt = String(format || 'srt').toLowerCase();
+        if (fmt === 'vtt' || fmt === 'webvtt') {
+          return serializeTranscriptsToVtt(board.transcripts, opts);
+        }
+        return serializeTranscriptsToSrt(board.transcripts, opts);
       },
       dispose: () => {
         disposed = true;

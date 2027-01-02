@@ -637,21 +637,38 @@ export async function readStrAudioChunkRaw(discReader, entryOrProbed, relSec = 0
  */
 export function createStrProber(discReader, defaultCfg = {}) {
   const cache = new Map();
+  const inFlight = new Map();
   return {
     async probe(entry, { full = true, cfg = null } = {}) {
       if (!entry?.path) return null;
       const mergedCfg = cfg ? { ...defaultCfg, ...cfg } : defaultCfg;
-      let probed = cache.get(entry.path);
-      if (!probed || (full && probed.fastProbe)) {
-        probed = full
+      const cached = cache.get(entry.path);
+      if (cached && (!full || !cached.fastProbe)) {
+        return cached;
+      }
+      const key = `${entry.path}:${full ? 'full' : 'fast'}`;
+      const pending = inFlight.get(key);
+      if (pending) return pending;
+      const task = (async () => {
+        const probed = full
           ? await probeStrEntry(discReader, entry, mergedCfg)
           : await fastProbeStrEntry(discReader, entry, mergedCfg);
-        if (probed) cache.set(entry.path, probed);
-      }
-      return probed || null;
+        if (probed) {
+          const prev = cache.get(entry.path);
+          if (!prev || !probed.fastProbe || prev.fastProbe) {
+            cache.set(entry.path, probed);
+          }
+        }
+        return probed || null;
+      })().finally(() => {
+        inFlight.delete(key);
+      });
+      inFlight.set(key, task);
+      return task;
     },
     clear() {
       cache.clear();
+      inFlight.clear();
     },
   };
 }

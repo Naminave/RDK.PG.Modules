@@ -108,7 +108,7 @@ function buildS3DBucketsFrom3Mdl(model, textures, texSlotBase) {
 
 export const psx3doBaseParser = {
   id: 'psx-3do',
-  version: '2.0.3',
+  version: '2.0.4',
   api_version: 1,
   platform: 'psx',
   engine: '3do-army-men-psx',
@@ -543,15 +543,21 @@ export const psx3doBaseParser = {
           : videoCfg();
         return readStrAudioChunkRaw(disc, probed, relSec, count, cfg);
       },
-      async decodeVideoAudioToWavBlob(video) {
+      async decodeVideoAudioToWavBlob(video, opts = {}) {
         assertActive();
         const probed = await probeVideo(video);
-        return probed && probed.audioSectors > 0 ? decodeStrAudioToWavBlob(disc, probed, videoCfg()) : null;
+        const cfg = opts?.filterCh !== undefined && opts?.filterCh !== null
+          ? { ...videoCfg(), audio_channel: opts.filterCh }
+          : videoCfg();
+        return probed && probed.audioSectors > 0 ? decodeStrAudioToWavBlob(disc, probed, cfg) : null;
       },
-      async decodeVideoAudio(video) {
+      async decodeVideoAudio(video, opts = {}) {
         assertActive();
         const probed = await probeVideo(video);
-        return probed && probed.audioSectors > 0 ? decodeStrAudioToWavBlob(disc, probed, videoCfg()) : null;
+        const cfg = opts?.filterCh !== undefined && opts?.filterCh !== null
+          ? { ...videoCfg(), audio_channel: opts.filterCh }
+          : videoCfg();
+        return probed && probed.audioSectors > 0 ? decodeStrAudioToWavBlob(disc, probed, cfg) : null;
       },
       async decodeTim(relPath) {
         const bytes = await readResource(relPath);
