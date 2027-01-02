@@ -125,7 +125,7 @@ function detectBuildVariant(config, disc, resourceLba, entryCount) {
 
 export const psxWarthogParser = {
   id: 'psx-warthog',
-  version: '2.1.12',
+  version: '2.1.13',
   api_version: 1,
   platform: 'psx',
 

@@ -12,7 +12,7 @@
       "platform": "psx",
       "module": "./psx/index.js",
       "worker_codecs": "./psx/common/worker_codecs.js",
-      "version": "2.1.12",
+      "version": "2.1.13",
       "api_version": 1,
       "supported_config_versions": [
         3
@@ -221,5 +221,5 @@
       ]
     }
   ],
-  "version": "2.1.17"
+  "version": "2.1.18"
 }
